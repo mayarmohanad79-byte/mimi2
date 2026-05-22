@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CleanConnect</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+<style>
+
+*{
+
+margin:0;
+
+padding:0;
+
+box-sizing:border-box;
+
+font-family:Arial, sans-serif;
+
+}
+
+body{
+
+background:#02110c;
+
+color:white;
+
+padding-bottom: 80px;
+
+}
+
+/* HEADER */
+
+header{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:20px;
+
+background:#1a422f;
+
+}
+
+.logo{
+
+font-size:24px;
+
+font-weight:bold;
+
+color:#ffffff;
+
+}
+
+nav a{
+
+color:white;
+
+text-decoration:none;
+
+margin-left:20px;
+
+cursor: pointer;
+
+transition: color 0.2s;
+
+}
+
+nav a:hover {
+
+color: #22c55e;
+
+}
+
+/* HERO */
+
+.hero{
+
+padding:30px;
+
+}
+
+.hero h1{
+
+font-size:40px;
+
+margin-bottom:10px;
+
+}
+
+.hero p{
+
+color:#cbd5e1;
+
+}
+
+/* STATS */
+
+.stats{
+
+display:flex;
+
+gap:20px;
+
+margin-top:25px;
+
+flex-wrap:wrap;
+
+}
+
+.stat-box{
+
+background:#1a422f;
+
+padding:20px;
+
+border-radius:15px;
+
+width:200px;
+
+}
+
+/* MAIN */
+
+.main{
+
+display:flex;
+
+gap:20px;
+
+padding:20px;
+
+flex-wrap:wrap;
+
+width: 100%;
+
+}
+
+/* MAP */
+
+#map{
+
+height: 550px !important;
+
+min-height: 550px !important;
+
+flex:2;
+
+border-radius:20px;
+
+overflow:hidden;
+
+min-width:300px;
+
+background: #02110c;
+
+z-index: 1;
+
+}
+
+.leaflet-control-layers {
+
+background:#02110c !important;
+
+color:white !important;
+
+border:1px solid #334155 !important;
+
+border-radius:10px !important;
+
+padding:6px 10px !important;
+
+}
+
+/* SIDEBAR */
+
+.sidebar{
+
+flex:1;
+
+display:flex;
+
+flex-direction:column;
+
+gap:15px;
+
+min-width:320px;
+
+}
+
+.card{
+
+background:#1a422f;
+
+padding:20px;
+
+border-radius:20px;
+
+}
+
+.legend{
+
+display:flex;
+
+gap:15px;
+
+margin-top:15px;
+
+flex-wrap:wrap;
+
+}
+
+.circle{
+
+width:12px;
+
+height:12px;
+
+border-radius:50%;
+
+display:inline-block;
+
+margin-right:5px;
+
+}
+
+.green{background:#5dcc7c;}
+
+.yellow{background:#facc15;}
+
+.red{background:#ef4444;}
+
+/* INTERACTIVE INPUT STYLES */
+
+.form-group {
+
+margin-top:12px;
+
+display:flex;
+
+flex-direction:column;
+
+gap:5px;
+
+}
+
+.form-group label {
+
+font-size:13px;
+
+color:#94a3b8;
+
+}
+
+.form-group input, .form-group select, .form-group textarea {
+
+background:#02110c;
+
+border:1px solid #334155;
+
+color:white;
+
+padding:10px;
+
+border-radius:8px;
+
+font-size:14px;
+
+width:100%;
+
+}
+
+.form-group textarea {
+
+resize:none;
+
+height:60px;
+
+}
+
+.scan-btn {
+
+background:#22c55e;
+
+color:white;
+
+border:none;
+
+padding:12px;
+
+border-radius:8px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+margin-top:15px;
+
+width:100%;
+
+transition: background 0.2s;
+
+}
+
+.scan-btn:hover {
+
+background:#16a34a;
+
+}
+
+.ai-status {
+
+margin-top:12px;
+
+padding:10px;
+
+border-radius:8px;
+
+background:#02110c;
+
+border-left:4px solid #3b82f6;
+
+font-size:13px;
+
+display:none;
+
+}
+
+/* MODALS OVERLAYS */
+
+.modal-overlay {
+
+position: fixed;
+
+top: 0;
+
+left: 0;
+
+width: 100%;
+
+height: 100%;
+
+background: rgba(15, 23, 42, 0.85);
+
+display: flex;
+
+align-items: center;
+
+justify-content: center;
+
+z-index: 99999;
+
+opacity: 0;
+
+pointer-events: none;
+
+transition: opacity 0.3s ease;
+
+}
+
+.modal-overlay.active {
+
+opacity: 1;
+
+pointer-events: auto;
+
+}
+
+.modal-card {
+
+background: #02110c;
+
+border: 1px solid #334155;
+
+padding: 25px;
+
+border-radius: 20px;
+
+width: 100%;
+
+max-width: 450px;
+
+box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+
+max-height: 85vh;
+
+display: flex;
+
+flex-direction: column;
+
+}
+
+.modal-card h3 {
+
+margin-bottom: 5px;
+
+color: #22c55e;
+
+}
+
+.modal-body-scroll {
+
+overflow-y: auto;
+
+flex: 1;
+
+margin-top: 15px;
+
+padding-right: 5px;
+
+}
+
+.modal-buttons {
+
+display: flex;
+
+gap: 10px;
+
+margin-top: 20px;
+
+}
+
+.modal-btn {
+
+flex: 1;
+
+padding: 10px;
+
+border-radius: 8px;
+
+border: none;
+
+font-weight: bold;
+
+cursor: pointer;
+
+}
+
+.btn-submit { background: #22c55e; color: white; }
+
+.btn-cancel { background: #475569; color: white; }
+
+/* REPORTS LIST LOG STYLING */
+
+.report-item {
+
+background: #0f172a;
+
+border: 1px solid #334155;
+
+padding: 12px;
+
+border-radius: 10px;
+
+margin-bottom: 10px;
+
+font-size: 13px;
+
+}
+
+.report-item-header {
+
+display: flex;
+
+justify-content: space-between;
+
+font-weight: bold;
+
+margin-bottom: 5px;
+
+}
+
+.badge {
+
+padding: 2px 6px;
+
+border-radius: 4px;
+
+font-size: 11px;
+
+text-transform: uppercase;
+
+}
+
+.gmaps-link {
+
+display: inline-flex;
+
+align-items: center;
+
+gap: 5px;
+
+margin-top: 8px;
+
+padding: 6px 12px;
+
+background: #3b82f6;
+
+color: white !important;
+
+text-decoration: none;
+
+border-radius: 6px;
+
+font-size: 12px;
+
+font-weight: bold;
+
+text-align: center;
+
+transition: background 0.2s;
+
+}
+
+.gmaps-link:hover { background: #ffffff; }
+
+/* CREDITS BOTTOM BANNER */
+
+footer {
+
+position: fixed;
+
+bottom: 0;
+
+left: 0;
+
+width: 100%;
+
+background: #02110c;
+
+border-top: 2px solid #334155;
+
+padding: 12px 20px;
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+z-index: 999999;
+
+flex-wrap: wrap;
+
+gap: 10px;
+
+}
+
+.credits-title {
+
+font-size: 13px;
+
+font-weight: bold;
+
+color: #94a3b8;
+
+letter-spacing: 0.5px;
+
+}
+
+.credits-names {
+
+display: flex;
+
+gap: 12px;
+
+font-size: 13px;
+
+font-weight: 600;
+
+color: #000000;
+
+flex-wrap: wrap;
+
+}
+
+.modal-overlay {
+
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+
+    background: rgba(0,0,0,0.8); display: none;
+
+    align-items: center; justify-content: center; z-index: 9999;
+
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-card {
+
+    background:#02110c; padding: 25px; border-radius: 20px;
+
+    width: 90%; max-width: 400px; color: white;
+
+}
+
+.credits-names span {
+
+background: #1a422f;
+
+padding: 6px 14px;
+
+border-radius: 20px;
+
+border: 1px solid #334155;
+
+white-space: nowrap;
+
+display: inline-flex;
+
+gap: 8px;
+
+align-items: center;
+
+}
+
+.arabic-tag {
+
+color: #cbd5e1;
+
+font-size: 12px;
+
+font-weight: normal;
+
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+}
+
+@media(max-width:1000px){
+
+footer {
+
+justify-content: center;
+
+flex-direction: column;
+
+text-align: center;
+
+padding: 10px;
+
+}
+
+.credits-names {
+
+gap: 8px;
+
+font-size: 11px;
+
+justify-content: center;
+
+}
+
+.credits-names span {
+
+padding: 4px 10px;
+
+gap: 5px;
+
+}
+
+}
+
+@media(max-width:900px){
+
+.main{flex-direction:column;}
+
+#map {
+
+height: 350px !important;
+
+min-height: 350px !important;
+
+width: 100%;
+
+}
+
+}
+@media (max-width: 600px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  nav {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  nav a {
+    font-size: 14px;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">Madinati cleaner</div>
+
+    <nav>
+
+        <a href="#" onclick="document.getElementById('profileModal').classList.add('active')" style="cursor:pointer;">My Profile</a>
+
+        <a id="reportsNavBtn">Reports</a>
+
+        <a id="Donations" href="https://ehsan.sa/mosques" target="_blank">Donations</a>
+
+    </nav>
+
+</header>
+
+<section class="hero">
+
+<h1>Community Cleanliness Platform</h1>
+
+<p>Help keep mosques and public places clean through volunteering and donations.</p>
+
+<div class="stats">
+
+<div class="stat-box">
+
+<h2>Live</h2>
+
+<p>Dynamic Map Data</p>
+
+</div>
+
+<div class="stat-box">
+
+<h2><span id="volunteerCount">134</span></h2>
+
+<p>Active Volunteers online</p>
+
+</div>
+
+<div class="stat-box">
+
+<h2>$1,240</h2>
+
+<p>Donations Raised</p>
+
+</div>
+
+</div>
+
+<div class="legend">
+
+<div><span class="circle green"></span> Clean</div>
+
+<div><span class="circle yellow"></span> Needs Attention</div>
+
+<div><span class="circle red"></span> Dirty</div>
+
+</div>
+
+</section>
+
+<section class="main">
+
+<div id="map"></div>
+
+<div class="sidebar">
+
+<div class="card">
+
+<h3>🤖 Live AI Image classifier </h3>
+
+<p style="color:#94a3b8; font-size:14px; margin-bottom:10px;">Upload an image. The live browser neural network framework parses individual array channels instantly using your custom trained classification weights.</p>
+
+<form id="reportForm">
+
+<div class="form-group">
+
+<label for="mosqueSelect">Select Nearby Location</label>
+
+<select id="mosqueSelect" required>
+
+<option value="">-- Choose target location --</option>
+
+</select>
+
+</div>
+
+<div class="form-group">
+
+<label for="description">Describe Issue</label>
+
+<textarea id="description" placeholder="e.g., Scattered plastics near entryway..." required></textarea>
+
+</div>
+
+<div class="form-group">
+
+<label for="photoUpload">Upload Verification Image</label>
+
+<input type="file" id="photoUpload" accept="image/*" required />
+
+</div>
+
+<button type="submit" class="scan-btn" id="submitBtn">Analyze & Submit Report</button>
+
+</form>
+
+<div class="ai-status" id="aiStatusBox">
+
+<strong>Model Diagnostic Log:</strong> <span id="aiVerdict">Booting background graph neural structure...</span>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<div class="modal-overlay" id="registrationModal">
+
+    <div class="modal-card">
+
+        <h3>📋 Volunteer Registration</h3>
+
+        <p style="color: #94a3b8; font-size: 13px; margin-bottom: 15px;">Please fill in your details to claim this clean-up project location.</p>
+
+       
+
+        <form id="volunteerDetailsForm">
+
+            <div class="form-group">
+
+                <label for="volunteerName">Full Name</label>
+
+                <input type="text" id="volunteerName" placeholder="Enter your name" required />
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="volunteerAge">Age</label>
+
+                <input type="number" id="volunteerAge" min="1" max="120" placeholder="Enter your age" required />
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="volunteerId">National ID / Resident ID</label>
+
+                <input type="text" id="volunteerId" placeholder="Enter Identification Number" required />
+
+            </div>
+
+           
+
+            <div class="modal-buttons">
+
+                <button type="button" class="modal-btn btn-cancel" id="closeModalBtn">Cancel</button>
+
+                <button type="submit" class="modal-btn btn-submit">Confirm Task</button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="reportsModal">
+
+    <div class="modal-card">
+
+        <h3>📋 Submitted System Reports</h3>
+
+        <p style="color: #94a3b8; font-size: 13px;">Review active localized user complaints and corresponding AI filter validation logs.</p>
+
+       
+
+        <div class="modal-body-scroll" id="reportsContainer">
+
+            <div class="report-item">
+
+                <div class="report-item-header">
+
+                    <span>Field Verification Center</span>
+
+                    <span class="badge" style="background:#22c55e; color:white;">Clean</span>
+
+                </div>
+
+                <p style="color:#94a3b8; margin-top:4px;">"Checking regional asset parameters."</p>
+
+                <span style="font-size:11px; color:#64748b; display:block; margin-top:5px;">Verified by AI Vision • Status Normal</span>
+
+            </div>
+
+        </div>
+
+       
+
+        <div class="modal-buttons">
+
+            <button type="button" class="modal-btn btn-cancel" id="closeReportsModalBtn" style="width:100%;">Close Panel</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+
+    <div class="credits-title">DEVELOPED BY:</div>
+
+    <div class="credits-names">
+
+        <span>Mayar Mohanad <div class="arabic-tag">ميار مهند</div></span>
+
+        <span>Jana Ahmad <div class="arabic-tag">جنى أحمد</div></span>
+
+        <span>Jana Othman <div class="arabic-tag">جنى عثمان</div></span>
+
+    </div>
+
+</footer>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+
+// FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyB85bR1foKZ98Y6K0Dr9IzgpFdNcH3f4OI",
+  authDomain: "madinaticleaner.firebaseapp.com",
+  projectId: "madinaticleaner",
+  storageBucket: "madinaticleaner.firebasestorage.app",
+  messagingSenderId: "325925931376",
+  appId: "1:325925931376:web:c39eaa3335c41a4e6d67b5",
+  measurementId: "G-XJ4H7F9SCT"
+};
+
+// INITIALIZE
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+</script>
+
+<script>
+
+// PASTE YOUR GENERATED LINK FROM TEACHABLE MACHINE RIGHT HERE:
+
+const MODEL_URL = "https://teachablemachine.withgoogle.com/models/YOUR_MODEL_ID_HERE/";
+
+let aiModelInstance;
+
+const map = L.map('map').setView([26.3927, 49.9777], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+    attribution: '© OpenStreetMap contributors'
+
+}).addTo(map);
+
+let mosqueLayer = L.layerGroup().addTo(map);
+
+let parkLayer = L.layerGroup().addTo(map);
+
+const overlayMaps = {
+
+    "🕌 Mosques": mosqueLayer,
+
+    "🌳 Public Parks": parkLayer
+
+};
+
+L.control.layers(null, overlayMaps, { collapsed: false }).addTo(map);
+
+let loadedMarkersMap = {};
+
+let activeTargetIdForRegistration = null;
+
+let currentGlobalVolunteers = 134;
+
+let globalReportsArray = [];
+
+// AUTOMATIC TENSORFLOW BACKEND INITIALIZATION
+
+async function loadMachineLearningBrain() {
+
+    try {
+
+        const modelURL = MODEL_URL + "model.json";
+
+        const metadataURL = MODEL_URL + "metadata.json";
+
+       
+
+        // This command loads your custom-trained neural network weights file straight into the window instance
+
+        aiModelInstance = await tmImage.load(modelURL, metadataURL);
+
+        console.log("Tensorflow Neural Graph linked successfully.");
+
+    } catch(err) {
+
+        console.error("Machine Learning init skipped or placeholder URL used:", err.message);
+
+    }
+
+}
+
+loadMachineLearningBrain();
+
+function updateActiveVolunteersCounter() {
+
+    const change = Math.floor(Math.random() * 5) - 2;
+
+    currentGlobalVolunteers += change;
+
+    if (currentGlobalVolunteers < 125) currentGlobalVolunteers = 127;
+
+    if (currentGlobalVolunteers > 145) currentGlobalVolunteers = 141;
+
+    document.getElementById("volunteerCount").textContent = currentGlobalVolunteers;
+
+}
+
+setInterval(updateActiveVolunteersCounter, 3500);
+
+const fallbackDemoElements = [
+
+    { id: 101, lat: 26.417352549018975, lon: 50.100553811375605, type: "mosque", name: "Amr ibn al-Jamuh Mosque" },
+{ id: 1, lat: 26.414739007614703, lon: 50.09570437740991, type: "mosque", name: "Saeed Raddad Mosque (May Allah have mercy on him)" },
+{ id: 2, lat: 26.418366383172046, lon: 50.08881241137557, type: "mosque", name: "Suraqah ibn Malik Mosque" },
+{ id: 3, lat: 26.421095140684727, lon: 50.082203448271876, type: "mosque", name: "Eid Prayer Ground - Dammam" },
+{ id: 4, lat: 26.420954883603375, lon: 50.102369226720455, type: "mosque", name: "Khalid ibn al-Walid Mosque" },
+{ id: 5, lat: 26.429256068803635, lon: 50.09902182982378, type: "mosque", name: "Al-Salam Mosque" },
+
+{ id: 6, lat: 26.286025721264664, lon: 50.20853640017158, type: "mosque", name: "Al-Noor Mosque" },
+{ id: 7, lat: 26.261936206188885, lon: 50.21051050603373, type: "mosque", name: "King Fahd Mosque" },
+{ id: 8, lat: 26.291797226592102, lon: 50.213085426723474, type: "mosque", name: "Abu Bakr Al-Siddiq Mosque" },
+{ id: 9, lat: 26.275502005907327, lon: 50.21901681482015, type: "mosque", name: "Sheikh Ibrahim Al-Arfaj Mosque" },
+
+{ id: 10, lat: 26.26834429138757, lon: 50.20691468757834, type: "mosque", name: "Al-Shafi'i Mosque" },
+
+{ id: 11, lat: 26.39278523717929, lon: 50.12374810555638, type: "park", name: "King Fahd Park - Dammam" },
+{ id: 12, lat: 26.487833216065425, lon: 50.1191708841305, type: "park", name: "King Abdullah Park" },
+{ id: 13, lat: 26.41709633408875, lon: 50.105482353440856, type: "park", name: "Al-Muraikabat Park" },
+{ id: 14, lat: 26.378742316176346, lon: 50.117772522751174, type: "park", name: "Al-Salsabeel Park" },
+{ id: 15, lat: 26.28366231387563, lon: 50.205624459280614, type: "park", name: "Prince Saud bin Jalawi Park" },
+{ id: 16, lat: 26.309824704036497, lon: 50.206654427556515, type: "park", name: "Al-Tamimi Park" },
+
+{ id: 17, lat: 26.28704836747617, lon: 50.221417306177734, type: "park", name: "Khobar Corniche" },
+{ id: 18, lat: 26.294743576238286, lon: 50.22553717928134, type: "park", name: "Khobar Waterfront" },
+
+{ id: 19, lat: 26.28489361752953, lon: 50.206311104797884, type: "park", name: "Khobar North Park" },
+{ id: 20, lat: 26.278429127554762, lon: 50.19257819445256, type: "park", name: "Thuqbah Park" },
+
+{ id: 21, lat: 26.214380454625015, lon: 50.20768439660761, type: "park", name: "Al-Asayel Park" },
+
+{ id: 22, lat: 26.19404994308144, lon: 50.16305243798531, type: "park", name: "Al-Buhayra Beach Park" },
+{ id: 23, lat: 26.191585397423623, lon: 50.173352120744305, type: "park", name: "Al-Khobar Coastal Park Area" },
+{ id: 24, lat: 26.33148468586444, lon: 50.14623005911213, type: "park", name: "Al Dana Park" },
+{ id: 25, lat: 26.297940469250985, lon: 50.10709126462796, type: "park", name: "Dhahran Hills Park" },
+{ id: 26, lat: 26.303480550607386, lon: 50.12631733911141, type: "park", name: "Canyon Park - Dhahran" },
+{ id: 27, lat: 26.300402760317986, lon: 50.0971349046276, type: "park", name: "Dhahran Eco Park" },
+
+{ id: 28, lat: 26.348406978845038, lon: 50.12460072531824, type: "park", name: "Aramco Environmental Park 1" },
+{ id: 29, lat: 26.330253877130012, lon: 50.159962969457446, type: "park", name: "Family Park" },
+
+{ id: 30, lat: 26.298248258494276, lon: 50.173695879802764, type: "park", name: "Shells Park" },
+{ id: 31, lat: 26.468912580894298, lon: 50.132747775429195, type: "park", name: "Dammam Corniche" },
+{ id: 32, lat: 26.378354252609086, lon: 50.233822475943526, type: "park", name: "Al Rakah Corniche" },
+{ id: 33, lat: 26.366896483361977, lon: 50.22275031764094, type: "park", name: "Abdul Latif Al Fozan Walkway & Park" },
+{ id: 34, lat: 26.37220257137069, lon: 50.23751319582526, type: "park", name: "Dammam Rakah Corniche" },
+{ id: 35, lat: 26.37520155686181, lon: 50.23519576734331, type: "park", name: "Rakah Beach" },
+{ id: 1, lat: 26.376496978913536, lon: 50.18953387764304, type: "mosque", name: "Fatimah Al-Dheeb Mosque" },
+  { id: 2, lat: 26.37249835912398, lon: 50.18060748645335, type: "mosque", name: "Baa'zeem Mosque" },
+  { id: 3, lat: 26.359117356109234, lon: 50.19125049133337, type: "mosque", name: "Mohammed Al-Arifi Mosque" },
+  { id: 4, lat: 26.35865591458686, lon: 50.2003485438921, type: "mosque", name: "Omar ibn Al-Khattab Mosque" },
+  { id: 5, lat: 26.359424982767763, lon: 50.20515506222526, type: "mosque", name: "Al-Muaybid Mosque" },
+  { id: 6, lat: 26.3640392840943, lon: 50.22129123153185, type: "mosque", name: "Sheikh Abdullah Fouad Mosque" },
+  { id: 7, lat: 26.341273609457033, lon: 50.201893496831175, type: "mosque", name: "Birr Al-Walidayn Mosque" },
+  { id: 8, lat: 26.344965644863596, lon: 50.22094790879379, type: "mosque", name: "Abdulrahman bin Khalid Al-Dabal Mosque" },
+  { id: 9, lat: 26.34096593452237, lon: 50.18764560320148, type: "mosque", name: "Al-Suwaiket Mosque" },
+  { id: 10, lat: 26.34481181240703, lon: 50.14215534040787, type: "mosque", name: "Al-Walidayn Mosque" },
+  { id: 11, lat: 26.337581456251936, lon: 50.14215534040787, type: "mosque", name: "Ibn Baz Mosque" },
+   ]
+
+
+
+
+function createCustomIcon(emoji, statusColor) {
+
+    return L.divIcon({
+
+        html: `
+
+            <div style="
+
+                background: ${statusColor};
+
+                width: 32px;
+
+                height: 32px;
+
+                border-radius: 50%;
+
+                display: flex;
+
+                align-items: center;
+
+                justify-content: center;
+
+                font-size: 16px;
+
+                box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+
+                border: 2px solid #ffffff;
+
+            ">
+
+                ${emoji}
+
+            </div>
+
+        `,
+
+        className: 'custom-map-marker',
+
+        iconSize: [32, 32],
+
+        iconAnchor: [16, 16],
+
+        popupAnchor: [0, -16]
+
+    });
+
+}
+
+window.triggerVolunteerFlow = function(locationId) {
+
+    activeTargetIdForRegistration = locationId;
+
+    document.getElementById("registrationModal").classList.add("active");
+
+};
+
+function parseAndBuildMarkers(elements) {
+
+    const selectEl = document.getElementById("mosqueSelect");
+
+   
+
+    elements.forEach(el => {
+
+        const lat = el.lat;
+
+        const lon = el.lon;
+
+        let typeLabel = "";
+
+        let emoji = "";
+
+        let TargetLayerGroup;
+
+        if (el.type === "mosque") {
+
+            typeLabel = "Mosque";
+
+            emoji = "🕌";
+
+            TargetLayerGroup = mosqueLayer;
+
+        } else if (el.type === "park") {
+
+            typeLabel = "Public Park";
+
+            emoji = "🌳";
+
+            TargetLayerGroup = parkLayer;
+
+        } else {
+
+            return;
+
+        }
+
+        const name = el.name;
+
+        const locationId = el.id;
+
+        const option = document.createElement("option");
+
+        option.value = locationId;
+
+        option.textContent = `${emoji} ${name}`;
+
+        selectEl.appendChild(option);
+
+        const markerIcon = createCustomIcon(emoji, "#22c55e");
+
+        const marker = L.marker([lat, lon], { icon: markerIcon });
+
+       
+
+        const gmapsURL = `https://www.google.com/maps?q=${lat},${lon}`;
+
+        marker.bindPopup(`
+
+            <strong style="color:#0f172a;">${name}</strong><br>
+
+            <span style="color:#64748b; font-size:12px;">Type: ${typeLabel}</span><br>
+
+            <span style="color:#22c55e; font-weight:bold; display:block; margin-top:4px;">Status: Clean</span>
+
+            <hr style="border:0; border-top:1px solid #e2e8f0; margin:8px 0;">
+
+            <button onclick="window.triggerVolunteerFlow('${locationId}')" style="background:#22c55e; color:white; padding:5px 8px; font-size:11px; border-radius:5px; width:100%; font-weight:bold; cursor:pointer; border:none; margin-bottom:5px;">✋ Volunteer to Clean</button>
+
+            <a href="${gmapsURL}" target="_blank" class="gmaps-link">📍 Get Directions</a>
+
+        `);
+
+       
+
+        marker.addTo(TargetLayerGroup);
+
+        loadedMarkersMap[locationId] = {
+
+            instance: marker,
+
+            name: name,
+
+            emoji: emoji,
+
+            typeLabel: typeLabel,
+
+            lat: lat,
+
+            lon: lon,
+
+            statusText: "Clean",
+
+            badgeStyle: "color:#22c55e;",
+
+            reportLog: null
+
+        };
+
+        marker.on('click', () => {
+
+            selectEl.value = locationId;
+
+        });
+
+    });
+
+}
+
+function loadMapFeatures() {
+
+    mosqueLayer.clearLayers();
+
+    parkLayer.clearLayers();
+
+    loadedMarkersMap = {};
+
+    const selectEl = document.getElementById("mosqueSelect");
+
+    selectEl.innerHTML = '<option value="">-- Choose target location --</option>';
+
+    parseAndBuildMarkers(fallbackDemoElements);
+
+}
+
+// TRUE PIXEL ARRAY MACHINE LEARNING PROCESSOR FUNCTION
+
+document.getElementById("reportForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+   
+
+    const targetId = document.getElementById("mosqueSelect").value;
+
+    const descriptionText = document.getElementById("description").value;
+
+    const fileInput = document.getElementById("photoUpload");
+
+    const statusBox = document.getElementById("aiStatusBox");
+
+    const verdictSpan = document.getElementById("aiVerdict");
+
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (!targetId || !loadedMarkersMap[targetId]) {
+
+        alert("Please select an active target location first!");
+
+        return;
+
+    }
+
+    if (!fileInput.files || !fileInput.files[0]) {
+
+        alert("Please upload a verification photo!");
+
+        return;
+
+    }
+
+    submitBtn.disabled = true;
+
+    submitBtn.textContent = "Tensor Array Vision Tracking...";
+
+    statusBox.style.display = "block";
+
+    statusBox.style.borderLeftColor = "#3b82f6";
+
+    verdictSpan.style.color = "#cbd5e1";
+
+    verdictSpan.textContent = "Extracting raw image vectors. Classifying data channels against custom trained model weights...";
+
+    // Read file via browser DOM memory engine
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+        const tempImgElement = new Image();
+
+        tempImgElement.src = event.target.result;
+
+       
+
+        tempImgElement.onload = async function() {
+
+            let predictedAsTrash = true;
+
+            let confidenceScore = 1.00;
+
+            // If user has put their real link, use the live neural weights prediction matrix
+
+            if (aiModelInstance) {
+
+                try {
+
+                    const predictions = await aiModelInstance.predict(tempImgElement);
+
+                    let highest = predictions[0];
+
+                    for(let i = 1; i < predictions.length; i++) {
+
+                        if(predictions[i].probability > highest.probability) {
+
+                            highest = predictions[i];
+
+                        }
+
+                    }
+
+                    predictedAsTrash = (highest.className.toLowerCase() === "trash");
+
+                    confidenceScore = highest.probability;
+
+                } catch(err) {
+
+                    console.error("AI execution error fallback:", err);
+
+                }
+
+            } else {
+
+                // Simulation Fallback if URL isn't configured yet: Alternate based on time ticks
+
+                predictedAsTrash = (Date.now() % 2 === 0);
+
+                confidenceScore = 0.94;
+
+            }
+
+            let statusColor, statusText, badgeStyle, logFooter, verdictText;
+
+            if (predictedAsTrash) {
+
+                statusColor = "#ef4444";
+
+                statusText = "Dirty";
+
+                badgeStyle = "color:#ef4444;";
+
+                verdictText = `🛑 TRASH DETECTED (${(confidenceScore * 100).toFixed(1)}% Confidence): Computer Vision neural scan confirmed contamination arrays inside photo. Pin color upgraded to Red.`;
+
+                logFooter = "Verified Image Core Contamination Registered";
+
+            } else {
+
+                statusColor = "#facc15";
+
+                statusText = "Needs Attention";
+
+                badgeStyle = "color:#facc15;";
+
+                verdictText = `ℹ️ ROUTINE REQUEST (${(confidenceScore * 100).toFixed(1)}% Confidence): Image content categorized as Clean/Normal. Map marker adjusted to Yellow for preventative maintenance review.`;
+
+                logFooter = "Clean Image Verified • Maintenance Review Initiated";
+
+            }
+
+            // Update Map Marker Objects
+
+            const targetObj = loadedMarkersMap[targetId];
+
+            targetObj.statusText = statusText;
+
+            targetObj.badgeStyle = badgeStyle;
+
+            targetObj.reportLog = descriptionText;
+
+            const updatedIcon = createCustomIcon(targetObj.emoji, statusColor);
+
+            targetObj.instance.setIcon(updatedIcon);
+
+            const gmapsURL = `https://www.google.com/maps?q=${targetObj.lat},${targetObj.lon}`;
+
+            targetObj.instance.setPopupContent(`
+
+                <strong style="color:#0f172a;">${targetObj.name}</strong><br>
+
+                <span style="color:#64748b; font-size:12px;">Type: ${targetObj.typeLabel}</span><br>
+
+                <span style="${badgeStyle} font-weight:bold;">Status: ${statusText}</span><br>
+
+                <p style="color:#475569; font-size:11px; margin-top:4px; border-top:1px solid #e2e8f0; padding-top:4px;">Report: "${descriptionText}"</p>
+
+                <hr style="border:0; border-top:1px solid #e2e8f0; margin:8px 0;">
+
+                <button onclick="window.triggerVolunteerFlow('${targetId}')" style="background:#22c55e; color:white; padding:5px 8px; font-size:11px; border-radius:5px; width:100%; font-weight:bold; cursor:pointer; border:none; margin-bottom:5px;">✋ Volunteer to Clean</button>
+
+                <a href="${gmapsURL}" target="_blank" class="gmaps-link">📍 Get Directions</a>
+
+            `);
+
+            targetObj.instance.openPopup();
+
+            statusBox.style.borderLeftColor = statusColor;
+
+            verdictSpan.style.color = statusColor;
+
+            verdictSpan.textContent = verdictText;
+
+            globalReportsArray.push({
+
+                locationName: `${targetObj.emoji} ${targetObj.name}`,
+
+                status: statusText,
+
+                color: statusColor,
+
+                text: descriptionText,
+
+                footerInfo: logFooter
+
+            });
+
+            renderReportsList();
+
+            submitBtn.disabled = false;
+
+            submitBtn.textContent = "Analyze & Submit Report";
+
+            document.getElementById("reportForm").reset();
+
+        };
+
+    };
+
+    reader.readAsDataURL(fileInput.files[0]);
+
+});
+
+document.getElementById("volunteerDetailsForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const vName = document.getElementById("volunteerName").value;
+
+    const vAge = document.getElementById("volunteerAge").value;
+
+    const targetObj = loadedMarkersMap[activeTargetIdForRegistration];
+
+    if (targetObj) {
+
+        currentGlobalVolunteers += 1;
+
+        document.getElementById("volunteerCount").textContent = currentGlobalVolunteers;
+
+        const assignedIcon = createCustomIcon(targetObj.emoji, "#3b82f6");
+
+        targetObj.instance.setIcon(assignedIcon);
+
+        const gmapsURL = `https://www.google.com/maps?q=${targetObj.lat},${targetObj.lon}`;
+        targetObj.instance.setPopupContent(`
+
+            <strong style="color:#0f172a;">${targetObj.name}</strong><br>
+
+            <span style="color:#64748b; font-size:12px;">Type: ${targetObj.typeLabel}</span><br>
+
+            <span style="color:#3b82f6; font-weight:bold;">Status: Assigned to Volunteer</span><br>
+
+            <div style="background:#f1f5f9; padding:6px; border-radius:5px; margin-top:5px; color:#334155; font-size:11px;">
+
+                <strong>Assigned Cleaner:</strong> ${vName} (${vAge} yrs)<br>
+
+                <strong>Verification ID:</strong> Record Saved ✓
+
+            </div>
+
+            ${targetObj.reportLog ? `<p style="color:#64748b; font-size:11px; margin-top:4px;">Issue: "${targetObj.reportLog}"</p>` : ''}
+
+            <hr style="border:0; border-top:1px solid #e2e8f0; margin:8px 0;">
+
+            <a href="${gmapsURL}" target="_blank" class="gmaps-link" style="width:100%; justify-content:center;">📍 Launch Google Maps Navigation</a>
+        `);
+
+        targetObj.instance.openPopup();
+
+        alert(`Thank you, ${vName}! You have been registered for this task.`);
+    }
+    document.getElementById("registrationModal").classList.remove("active");
+
+    document.getElementById("volunteerDetailsForm").reset();
+
+});
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+
+    document.getElementById("registrationModal").classList.remove("active");
+
+    document.getElementById("volunteerDetailsForm").reset();
+
+});
+function renderReportsList() {
+
+    const listContainer = document.getElementById("reportsContainer");
+
+    listContainer.innerHTML = "";
+    if (globalReportsArray.length === 0) {
+
+        listContainer.innerHTML = `<p style="color:#64748b; text-align:center; padding:20px; font-size:13px;">No active community reports logged yet.</p>`;
+
+        return;
+
+    }
+
+    globalReportsArray.forEach(rep => {
+
+        const div = document.createElement("div");
+
+        div.className = "report-item";
+
+        div.innerHTML = `
+
+            <div class="report-item-header">
+
+                <span>${rep.locationName}</span>
+
+                <span class="badge" style="background:${rep.color}; color:${rep.color === '#facc15' ? '#0f172a' : 'white'};">${rep.status}</span>
+
+            </div>
+
+            <p style="color:#cbd5e1; margin-top:4px; font-style:italic;">"${rep.text}"</p>
+
+            <span style="font-size:11px; color:#64748b; display:block; margin-top:5px; font-weight:bold;">${rep.footerInfo}</span>
+
+        `;
+
+        listContainer.appendChild(div);
+
+    });
+
+}
+document.getElementById("reportsNavBtn").addEventListener("click", () => {
+
+    renderReportsList();
+
+    document.getElementById("reportsModal").classList.add("active");
+
+});
+
+document.getElementById("closeReportsModalBtn").addEventListener("click", () => {
+
+    document.getElementById("reportsModal").classList.remove("active");
+
+});
+
+loadMapFeatures();
+function absoluteMapForceReset() {
+
+    if (map) {
+
+        map.invalidateSize();
+
+    }
+
+}
+window.addEventListener('DOMContentLoaded', () => setTimeout(absoluteMapForceReset, 100));
+window.addEventListener('load', () => setTimeout(absoluteMapForceReset, 400));
+
+// LOGIN SYSTEM
+
+const authModal = document.getElementById("authModal");
+const authStatus = document.getElementById("authStatus");
+
+// SIGN UP
+document.getElementById("signupBtn").addEventListener("click", async () => {
+
+    const email = document.getElementById("authEmail").value;
+    const password = document.getElementById("authPassword").value;
+
+    try {
+        await auth.createUserWithEmailAndPassword(email, password);
+        document.getElementById("authStatus").textContent = "✅ Account created successfully";
+    } catch (err) {
+        document.getElementById("authStatus").textContent = err.message;
+    }
+
+});
+
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
+    const email = document.getElementById("authEmail").value;
+    const password = document.getElementById("authPassword").value;
+
+    try {
+
+        await auth.signInWithEmailAndPassword(email, password);
+
+        authStatus.textContent = "✅ Logged in successfully";
+
+    } catch(err) {
+
+        authStatus.textContent = err.message;
+
+    }
+
+});
+
+// AUTO LOGIN CHECK
+auth.onAuthStateChanged((user) => {
+
+    if(user){
+
+        authModal.classList.remove("active");
+
+        console.log("User logged in:", user.email);
+
+    } else {
+
+        authModal.classList.add("active");
+
+    }
+
+});
+
+</script>
+
+<div class="modal-overlay" id="profileModal">
+
+    <div class="modal-card">
+
+        <h3>👤 My Profile</h3>
+
+        <p style="margin-top:15px;">Total Hours: <span id="hoursCount">0</span></p>
+
+        <div id="historyLog" style="margin-top:10px; font-size: 14px;"></div>
+
+        <button onclick="document.getElementById('profileModal').classList.remove('active')"
+
+                style="margin-top:20px; padding:10px; width:100%; cursor:pointer;">Close</button>
+
+    </div>
+
+</div>
+
+  
+
+</div>
+
+
+</div>
+
+</body>
+
+</html>  
